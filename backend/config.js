@@ -8,7 +8,22 @@ if (corsOrigins.length === 0 || corsOrigins.includes('*')) {
   throw new Error('CORS_ORIGIN must list explicit origins (no "*") because credentials are enabled');
 }
 
+// Express "trust proxy": default 'loopback' (Vite dev proxy). Behind a hosted reverse proxy (e.g. Render) set
+// TRUST_PROXY=1 (number of proxy hops). Accepts a number, true/false, or an Express keyword/IP list.
+const trustProxy = (() => {
+  const raw = text(process.env.TRUST_PROXY);
+  if (!raw) return 'loopback';
+  if (/^\d+$/.test(raw)) return Number(raw);
+  if (raw === 'true') return true;
+  if (raw === 'false') return false;
+  return raw;
+})();
+
 export const config = {
+  trustProxy,
+  // Serve the built frontend (frontend/dist) from Express so UI and /api share one origin (cookies are SameSite=Lax).
+  // SERVE_FRONTEND=true forces it, =false disables it; unset = serve only when the build output exists.
+  serveFrontend: text(process.env.SERVE_FRONTEND).toLowerCase(),
   mcpUrl: text(process.env.MCP_URL),
   mcpAuthToken: text(process.env.MCP_AUTH_TOKEN),
   chatDeadlineMs: 75000,
