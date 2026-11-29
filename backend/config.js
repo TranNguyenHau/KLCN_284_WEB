@@ -26,6 +26,8 @@ export const config = {
   serveFrontend: text(process.env.SERVE_FRONTEND).toLowerCase(),
   mcpUrl: text(process.env.MCP_URL),
   mcpAuthToken: text(process.env.MCP_AUTH_TOKEN),
+  // Opt-in for a hosted MCP over https (e.g. Render). Default false keeps MCP loopback-only.
+  mcpAllowRemote: ['1', 'true', 'yes'].includes(text(process.env.MCP_ALLOW_REMOTE).toLowerCase()),
   chatDeadlineMs: 75000,
   port: Number(process.env.PORT) || 4000,
   mlServiceUrl: url(process.env.ML_SERVICE_URL, 'http://localhost:8000'),

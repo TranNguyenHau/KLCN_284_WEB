@@ -73,3 +73,12 @@ test('already cancelled deadline never starts work or produces a late unhandled 
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(called, false);
 });
+
+test('allowRemote opt-in accepts only https host with exact /mcp, nothing else changes', async () => {
+  const ok = mock({ url: 'https://mcp.example.onrender.com/mcp', allowRemote: true });
+  assert.deepEqual(await ok.client.call('predict_stock', { symbol: 'FPT', model: 'all' }), payload);
+  for (const bad of ['http://mcp.example.com/mcp', 'https://mcp.example.com/other', 'https://mcp.example.com/mcp?key=x', 'https://u:p@mcp.example.com/mcp']) {
+    await assert.rejects(mock({ url: bad, allowRemote: true }).client.call('rank_stocks'), { code: 'MCP_INVALID_URL' });
+  }
+  await assert.rejects(mock({ url: 'https://mcp.example.com/mcp' }).client.call('rank_stocks'), { code: 'MCP_INVALID_URL' });
+});

@@ -28,7 +28,7 @@ function argumentsFor(name, args) {
   return out;
 }
 
-export function createMcpClient({ url = config.mcpUrl, token = config.mcpAuthToken, maxConcurrent = 2, cacheTtlMs = 180000, timeouts = MCP_TIMEOUTS, now = Date.now, transportFactory = (u, options) => new StreamableHTTPClientTransport(u, options), clientFactory = () => new Client({ name: 'stocktrain-express', version: '1.0.0' }) } = {}) {
+export function createMcpClient({ url = config.mcpUrl, token = config.mcpAuthToken, allowRemote = config.mcpAllowRemote, maxConcurrent = 2, cacheTtlMs = 180000, timeouts = MCP_TIMEOUTS, now = Date.now, transportFactory = (u, options) => new StreamableHTTPClientTransport(u, options), clientFactory = () => new Client({ name: 'stocktrain-express', version: '1.0.0' }) } = {}) {
   let active = 0;
   const queue = [];
   const cache = new Map();
@@ -52,7 +52,11 @@ export function createMcpClient({ url = config.mcpUrl, token = config.mcpAuthTok
       const input = argumentsFor(name, args);
       if (!url || !token) throw fail('MCP_NOT_CONFIGURED', 'Chưa cấu hình kết nối MCP.');
       const endpoint = new URL(url);
-      if (endpoint.protocol !== 'http:' || endpoint.hostname !== '127.0.0.1' || endpoint.pathname !== '/mcp' || endpoint.search || endpoint.username || endpoint.password) throw fail('MCP_INVALID_URL', 'MCP phải dùng địa chỉ loopback /mcp.');
+      // Default: loopback only. MCP_ALLOW_REMOTE=true (hosted deploy) additionally allows an https host.
+      const endpointOk = allowRemote
+        ? endpoint.protocol === 'https:' || (endpoint.protocol === 'http:' && endpoint.hostname === '127.0.0.1')
+        : endpoint.protocol === 'http:' && endpoint.hostname === '127.0.0.1';
+      if (!endpointOk || endpoint.pathname !== '/mcp' || endpoint.search || endpoint.username || endpoint.password) throw fail('MCP_INVALID_URL', allowRemote ? 'MCP phải dùng https hoặc loopback, đường dẫn /mcp.' : 'MCP phải dùng địa chỉ loopback /mcp.');
       const key = JSON.stringify([name, input]);
       const hit = cache.get(key);
       if (signal?.aborted) throw timeoutError();
