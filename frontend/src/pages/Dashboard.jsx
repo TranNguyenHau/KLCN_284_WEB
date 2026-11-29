@@ -1,5 +1,6 @@
 import { Plus, Star, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardHeader } from '../components/Card.jsx';
 import { ErrorBox } from '../components/StatusViews.jsx';
 import StockTable from '../components/StockTable.jsx';
@@ -149,6 +150,30 @@ function MoversCard({ title, icon: Icon, tone, rows }) {
   );
 }
 
+/** One card per stock; each opens the stock page (which has its own stock switcher). */
+export function ModelPerformanceCards() {
+  const { t } = useI18n();
+  const stocks = useApi(() => api.searchStocks(''), []);
+  if (!stocks.data?.length) return null;
+
+  return (
+    <Card>
+      <CardHeader title={t('dashboard.pickStock')} subtitle={t('dashboard.pickStockHint')} />
+      <ul className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="model-stock-list">
+        {stocks.data.map((stock) => (
+          <li key={stock.symbol}>
+            <Link to={`/stock/${stock.symbol}`} className="block rounded-lg border border-line p-3 transition-colors hover:border-accent">
+              <div className="font-semibold">{stock.symbol}</div>
+              {stock.name && <div className="truncate text-xs text-muted">{stock.name}</div>}
+              <div className="mt-2 text-xs text-accent">{t('dashboard.viewDetail')}</div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 /*
  * The simulated-account summary used to sit in the mover/watchlist row. It is gone from
  * the dashboard on purpose: the portfolio page owns those numbers, and the space goes to
@@ -252,6 +277,8 @@ export default function Dashboard() {
               <WatchlistCard />
             </div>
           </div>
+
+          <ModelPerformanceCards />
         </>
       )}
     </div>

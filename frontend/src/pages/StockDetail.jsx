@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Activity, Sparkles, Star } from 'lucide-react';
 import AiInsightsDrawer from '../components/AiInsightsDrawer.jsx';
 import ExportMenu from '../components/ExportMenu.jsx';
@@ -48,6 +48,7 @@ export default function StockDetail() {
   const symbol = raw.toUpperCase();
   const isE02 = ['FPT', 'HPG', 'VCB', 'VNM', 'SSI'].includes(symbol);
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { push } = useToast();
   const [range, setRange] = useState('3M');
   const [days, setDays] = useState(7);
@@ -64,6 +65,7 @@ export default function StockDetail() {
   const e02Prediction = useApi((signal) => api.e02Latest(symbol, { signal }), [symbol], { enabled: isE02 });
   const indicators = useApi((signal) => api.indicators(symbol, range, { signal }), [symbol, range]);
   const watchlist = useApi(api.watchlist, []);
+  const stocks = useApi(() => api.searchStocks(''), []);
 
   useEffect(() => rememberSymbol(symbol), [symbol]);
 
@@ -181,6 +183,11 @@ export default function StockDetail() {
         )}
 
         <div className="flex flex-wrap gap-2">
+          <select className="input w-28" value={symbol} onChange={(event) => navigate(`/stock/${event.target.value}`)} aria-label={t('common.stock')}>
+            {(stocks.data || [{ symbol }]).map((stock) => (
+              <option key={stock.symbol} value={stock.symbol}>{stock.symbol}</option>
+            ))}
+          </select>
           <button className="btn" onClick={addToWatchlist} disabled={watched}>
             <Star size={14} className={watched ? 'fill-warn text-warn' : ''} />
             {t(watched ? 'stock.inWatchlist' : 'stock.addToWatchlist')}

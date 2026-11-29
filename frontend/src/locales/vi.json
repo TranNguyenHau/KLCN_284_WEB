@@ -62,9 +62,9 @@
   },
   "health": {
     "apiOffline": "API ngoại tuyến",
-    "lstmReady": "LSTM sẵn sàng",
-    "lstmNotLoaded": "Chưa nạp mô hình LSTM",
-    "lstmOffline": "Dịch vụ LSTM ngoại tuyến"
+    "e02Ready": "Dự báo E02 sẵn sàng",
+    "e02NotReady": "Dự báo E02 chưa sẵn sàng (CSDL hoặc mô hình)",
+    "e02Offline": "Dịch vụ dự báo E02 ngoại tuyến"
   },
   "status": {
     "loadingMarketOverview": "Đang tải tổng quan thị trường",
@@ -110,6 +110,9 @@
     "addStock": "Thêm cổ phiếu",
     "addToWatchlist": "Thêm vào danh sách theo dõi",
     "removeFromWatchlist": "Xóa {symbol} khỏi danh sách theo dõi",
+    "pickStock": "Chọn cổ phiếu để xem chi tiết",
+    "pickStockHint": "Bấm vào một mã để mở trang chi tiết: giá, biểu đồ, dự báo và chỉ báo.",
+    "viewDetail": "Xem chi tiết",
     "portfolioSummary": "Tóm tắt danh mục",
     "simulatedAccount": "Tài khoản mô phỏng",
     "openPortfolio": "Mở danh mục",
@@ -566,8 +569,10 @@
     "summary": "{withData}/{total} dòng đã có chỉ số",
     "sources": {
       "luu_san": "Số lưu sẵn",
-      "tinh_tu_du_bao": "Tính từ dự báo"
+      "tinh_tu_du_bao": "Tính từ dự báo",
+      "bundle_walk_forward": "Bundle (walk-forward)"
     },
+    "bundleNote": "Số liệu lấy từ báo cáo đánh giá đi kèm mô hình: trung bình của 3 fold walk-forward. Không có số mẫu riêng cho từng dòng.",
     "notEnough": "Chưa đủ dữ liệu ({n}/tối thiểu {min} mẫu)",
     "computedNote": "Tính từ các dự báo đã lưu đối chiếu với giá đóng cửa thực tế sau 5 phiên (tối thiểu {min} mẫu). Các cửa sổ 5 phiên chồng lấn và số mẫu còn ít, nên chỉ mang tính tham khảo.",
     "formula": "MAE = trung bình |dự báo − thực tế|; MSE = trung bình (dự báo − thực tế)²; RMSE = √MSE; R² = 1 − Σ(dự báo − thực tế)² / Σ(thực tế − trung bình thực tế)². Thực tế = giá đóng cửa sau 5 phiên ÷ giá đóng cửa ngày dự báo − 1.",

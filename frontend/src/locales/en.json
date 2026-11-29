@@ -62,9 +62,9 @@
   },
   "health": {
     "apiOffline": "API offline",
-    "lstmReady": "LSTM ready",
-    "lstmNotLoaded": "LSTM model not loaded",
-    "lstmOffline": "LSTM service offline"
+    "e02Ready": "E02 forecast ready",
+    "e02NotReady": "E02 forecast not ready (database or models)",
+    "e02Offline": "E02 forecast service offline"
   },
   "status": {
     "loadingMarketOverview": "Loading market overview",
@@ -110,6 +110,9 @@
     "addStock": "Add stock",
     "addToWatchlist": "Add to watchlist",
     "removeFromWatchlist": "Remove {symbol} from watchlist",
+    "pickStock": "Pick a stock to see details",
+    "pickStockHint": "Click a symbol to open its page: price, chart, forecast and indicators.",
+    "viewDetail": "View details",
     "portfolioSummary": "Portfolio summary",
     "simulatedAccount": "Simulated account",
     "openPortfolio": "Open portfolio",
@@ -566,8 +569,10 @@
     "summary": "{withData} of {total} rows have metrics",
     "sources": {
       "luu_san": "Stored",
-      "tinh_tu_du_bao": "Computed from forecasts"
+      "tinh_tu_du_bao": "Computed from forecasts",
+      "bundle_walk_forward": "Bundle (walk-forward)"
     },
+    "bundleNote": "Figures come from the evaluation report shipped with the models: the mean of 3 walk-forward folds. There is no per-row sample count.",
     "notEnough": "Not enough data ({n} of at least {min} samples)",
     "computedNote": "Computed from the stored forecasts against the real closing prices 5 sessions later (at least {min} samples). The 5-session windows overlap and the sample is small, so read the numbers as indicative only.",
     "formula": "MAE = mean |forecast − actual|; MSE = mean (forecast − actual)²; RMSE = √MSE; R² = 1 − Σ(forecast − actual)² / Σ(actual − mean actual)². Actual = close 5 sessions later ÷ close on the forecast day − 1.",

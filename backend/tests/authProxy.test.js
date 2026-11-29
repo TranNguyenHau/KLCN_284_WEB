@@ -51,7 +51,7 @@ test('login: body, cookie, CSRF header and client IP reach Flask; Set-Cookie and
   const body = '{"data":{"ten_dang_nhap":"alice"},"error":null}';
   const s = await stack((req, res) => { res.writeHead(200, { ...JSON_TYPE, 'Set-Cookie': cookies }); res.end(body); });
   try {
-    const r = await post(`${s.url}/api/auth/login`, { ten_dang_nhap: 'alice', password: 'pw-123456' },
+    const r = await post(`${s.url}/api/auth/login`, { ten_dang_nhap: 'alice', password: 'pw-test-fixture' },
       { 'X-Requested-With': 'StockTrain', Cookie: 'old=1', Authorization: 'Bearer should-not-pass', 'X-Evil': 'x' });
     assert.equal(r.status, 200);
     assert.equal(await r.text(), body);
@@ -59,7 +59,7 @@ test('login: body, cookie, CSRF header and client IP reach Flask; Set-Cookie and
     const seen = s.flask.seen[0];
     assert.equal(seen.method, 'POST');
     assert.equal(seen.url, '/api/auth/login');
-    assert.deepEqual(JSON.parse(seen.body), { ten_dang_nhap: 'alice', password: 'pw-123456' });
+    assert.deepEqual(JSON.parse(seen.body), { ten_dang_nhap: 'alice', password: 'pw-test-fixture' });
     assert.equal(seen.headers['x-requested-with'], 'StockTrain');
     assert.equal(seen.headers.cookie, 'old=1');
     assert.match(seen.headers['x-forwarded-for'], /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/);

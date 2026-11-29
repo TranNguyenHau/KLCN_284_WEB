@@ -32,3 +32,18 @@ export async function e02Get(path, params, { signal } = {}) {
       'E02_API_UNAVAILABLE', `Không kết nối được Flask E02 tại ${config.stocktrainApiUrl}. Hãy bật Flask ở cổng 5001.`);
   }
 }
+
+/**
+ * Health of the E02 forecast service (Flask: database + delivered model bundle) for the public /health.
+ * online=false: Flask cannot be reached. online=true, ready=false: Flask answers but reports a database or bundle fault.
+ * `get` is injectable for tests.
+ */
+export async function e02Status(get = e02Get) {
+  try {
+    const data = await get('/health', undefined, { signal: AbortSignal.timeout(3000) });
+    return { online: true, ready: data?.status === 'ok', experimentId: data?.experiment_id ?? null, horizon: data?.horizon ?? null };
+  } catch (error) {
+    // E02_API_ERROR: Flask replied with an error status (it is up, but database or bundle is not).
+    return { online: error?.code === 'E02_API_ERROR', ready: false, experimentId: null, horizon: null };
+  }
+}

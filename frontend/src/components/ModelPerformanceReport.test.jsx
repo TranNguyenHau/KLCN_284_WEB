@@ -161,12 +161,10 @@ describe('ModelPerformanceReport: filters and sorting', () => {
     expect(order()).toEqual(['FPT-LSTM', 'FPT-XGBOOST', 'HPG-LSTM', 'VNM-none']);
   });
 
-  it('changing the dataset asks the server again with that dataset', async () => {
-    const client = mount();
+  it('has no dataset selector: only the test set is shown', async () => {
+    mount();
     await screen.findByTestId('perf-row-FPT-LSTM');
-    fireEvent.change(screen.getByLabelText('Dataset'), { target: { value: 'VAL' } });
-    await waitFor(() => expect(reportCalls(client)).toHaveLength(2));
-    expect(reportCalls(client)[1].body).toEqual({ params: { tap_du_lieu: 'VAL' } });
+    expect(screen.queryByLabelText('Dataset')).not.toBeInTheDocument();
   });
 
   it('a MSE computed from RMSE is marked with an asterisk and explained', async () => {

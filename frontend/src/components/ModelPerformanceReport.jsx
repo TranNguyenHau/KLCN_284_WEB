@@ -5,7 +5,7 @@ import { authErrorMessage, useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
 const METRICS = ['mae', 'mse', 'rmse', 'r2'];
-const DATASETS = ['TRAIN', 'VAL', 'TEST'];
+const TAP = 'TEST'; // only the test set is shown
 const SORTABLE = ['ky_hieu', 'loai_mo_hinh', 'mae', 'mse', 'rmse', 'r2', 'so_mau', 'ngay_danh_gia'];
 const EMPTY_FILTERS = { symbol: '', model: '', metric: '', threshold: '', hideNoData: false };
 
@@ -59,7 +59,7 @@ export function toCsv(rows, t) {
 export default function ModelPerformanceReport({ admin = false }) {
   const { t, locale } = useI18n();
   const { modelPerformance } = useAuth();
-  const [tap, setTap] = useState('TEST');
+  const tap = TAP;
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [sort, setSort] = useState({ key: null, dir: 'asc' });
@@ -84,6 +84,7 @@ export default function ModelPerformanceReport({ admin = false }) {
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(locale) : '—');
   const hasDerived = visible.some((r) => r.mse_tinh_tu_rmse);
   const hasComputed = visible.some((r) => r.nguon === 'tinh_tu_du_bao');
+  const hasBundle = visible.some((r) => r.nguon === 'bundle_walk_forward');
   const minSamples = state.data?.so_mau_toi_thieu ?? 5;
 
   function exportCsv() {
@@ -119,12 +120,6 @@ export default function ModelPerformanceReport({ admin = false }) {
           right={state.data && <span className="text-xs text-muted">{t('modelReport.summary', { withData: state.data.so_dong_co_du_lieu, total: state.data.tong_so_dong })}</span>}
         />
         <div className="flex flex-wrap items-end gap-3 border-b border-line/70 p-4">
-          <label className="block text-xs text-muted">
-            {t('modelReport.dataset')}
-            <select className="input mt-1 block w-36" value={tap} onChange={(e) => setTap(e.target.value)}>
-              {DATASETS.map((d) => <option key={d} value={d}>{t(`modelReport.datasets.${d}`)}</option>)}
-            </select>
-          </label>
           <label className="block text-xs text-muted">
             {t('modelReport.symbol')}
             <select className="input mt-1 block w-36" value={filters.symbol} onChange={setFilter('symbol')}>
@@ -218,6 +213,7 @@ export default function ModelPerformanceReport({ admin = false }) {
               </tbody>
             </table>
             {hasDerived && <p className="border-t border-line/70 px-4 py-2 text-xs text-muted">* {t('modelReport.derivedMse')}</p>}
+            {hasBundle && <p className="border-t border-line/70 px-4 py-2 text-xs text-muted">{t('modelReport.bundleNote')}</p>}
             {hasComputed && (
               <div className="space-y-1 border-t border-line/70 px-4 py-3 text-xs text-muted">
                 <p>{t('modelReport.computedNote', { min: minSamples })}</p>

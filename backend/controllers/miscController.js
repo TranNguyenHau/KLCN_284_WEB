@@ -3,7 +3,7 @@ import { getNews, getNewsSentiment } from '../services/newsService.js';
 import * as portfolio from '../services/portfolioService.js';
 import { estimateRisk, calculatePnl } from '../services/riskService.js';
 import { runAgent } from '../services/agent/agentService.js';
-import { mlHealth } from '../services/mlService.js';
+import { e02Status } from '../services/stocktrainClient.js';
 import { getProvider } from '../providers/index.js';
 import { llmName } from '../services/llm/index.js';
 import { AppError } from '../utils/errors.js';
@@ -14,7 +14,7 @@ export const health = asyncHandler(async (req, res) => {
   res.json({
     status: 'ok',
     marketData: { provider: provider.name, realtime: provider.isRealtime },
-    ml: await mlHealth(),
+    e02: await e02Status(),
     llm: llmName()
   });
 });
