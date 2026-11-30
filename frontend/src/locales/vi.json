@@ -435,7 +435,7 @@
       "email": "Email",
       "fullName": "Họ tên (tùy chọn)",
       "password": "Mật khẩu",
-      "passwordHint": "Tối thiểu 8 ký tự.",
+      "passwordHint": "Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.",
       "confirm": "Nhập lại mật khẩu",
       "submit": "Tạo tài khoản",
       "submitting": "Đang tạo…",
@@ -452,7 +452,7 @@
       "required": "Vui lòng điền đủ các trường.",
       "username": "Tên đăng nhập gồm 3-50 ký tự: chữ, số, '.', '_' hoặc '-'.",
       "email": "Nhập địa chỉ email hợp lệ.",
-      "password": "Mật khẩu phải có 8-128 ký tự.",
+      "password": "Mật khẩu phải có 8-128 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.",
       "mismatch": "Hai mật khẩu không khớp.",
       "sameAsOld": "Mật khẩu mới phải khác mật khẩu hiện tại.",
       "fullName": "Họ tên tối đa 100 ký tự."

@@ -6,7 +6,7 @@ import { useToast } from '../hooks/useToast.jsx';
 
 export default function ChangePasswordDialog({ open, onClose }) {
   const { t } = useI18n();
-  const { changePassword } = useAuth();
+  const { changePassword, user } = useAuth();
   const toast = useToast();
   const [form, setForm] = useState({ old: '', next: '', confirm: '' });
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export default function ChangePasswordDialog({ open, onClose }) {
     event.preventDefault();
     if (busy) return;
     if (!form.old) return setError(t('auth.validation.required'));
-    if (!validatePassword(form.next)) return setError(t('auth.validation.password'));
+    if (!validatePassword(form.next, user?.ten_dang_nhap)) return setError(t('auth.validation.password'));
     if (form.next === form.old) return setError(t('auth.validation.sameAsOld'));
     if (form.next !== form.confirm) return setError(t('auth.validation.mismatch'));
     setBusy(true);

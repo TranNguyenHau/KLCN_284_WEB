@@ -35,7 +35,7 @@ describe('Login: forgot password link and unverified e-mail', () => {
     const client = anon({ 'POST /auth/login': httpError(403), 'POST /auth/resend-verification': ok('x') });
     renderWithAuth(app, { client, route: '/login' });
     type('Username or email', 'Staff@Example.test');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     click('Sign in');
     expect(await screen.findByText('Email not verified', { selector: 'p.font-medium' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email to receive the link')).toHaveValue('staff@example.test');
@@ -54,8 +54,8 @@ describe('Register: check your inbox', () => {
   const fill = () => {
     type('Username', 'newbie');
     type('Email', 'N@Example.test');
-    type('Password', 'pw-for-test');
-    type('Confirm password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
+    type('Confirm password', 'Pw-for-test1');
   };
 
   it('server says the e-mail is unverified → inbox screen with the address, and resend works', async () => {
@@ -142,11 +142,11 @@ describe('ResetPassword page', () => {
   it('posts token and new password, then goes to /login with the success notice', async () => {
     const client = anon({ 'POST /auth/reset-password': ok('ok') });
     renderWithAuth(app, { client, route });
-    type('New password', 'brand-new-pw-1');
-    type('Repeat new password', 'brand-new-pw-1');
+    type('New password', 'Brand-new-pw-1');
+    type('Repeat new password', 'Brand-new-pw-1');
     click('Reset password');
     expect(await screen.findByRole('status')).toHaveTextContent('Password reset');
-    expect(posts(client, '/auth/reset-password')[0].body).toEqual({ token: TOKEN, password: 'brand-new-pw-1' });
+    expect(posts(client, '/auth/reset-password')[0].body).toEqual({ token: TOKEN, password: 'Brand-new-pw-1' });
   });
 
   it('rejects short or mismatched passwords locally', async () => {
@@ -155,9 +155,9 @@ describe('ResetPassword page', () => {
     type('New password', 'short');
     type('Repeat new password', 'short');
     click('Reset password');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Password must be 8-128 characters.');
-    type('New password', 'brand-new-pw-1');
-    type('Repeat new password', 'different-pw-2');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Password must be 8-128 characters with upper and lower case letters, a digit and a special character.');
+    type('New password', 'Brand-new-pw-1');
+    type('Repeat new password', 'Different-pw-2');
     click('Reset password');
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('The passwords do not match.'));
     expect(posts(client, '/auth/reset-password')).toHaveLength(0);
@@ -165,8 +165,8 @@ describe('ResetPassword page', () => {
 
   it('expired or used link (400) → invalid-link view with a way to request a new one', async () => {
     renderWithAuth(app, { client: anon({ 'POST /auth/reset-password': httpError(400) }), route });
-    type('New password', 'brand-new-pw-1');
-    type('Repeat new password', 'brand-new-pw-1');
+    type('New password', 'Brand-new-pw-1');
+    type('Repeat new password', 'Brand-new-pw-1');
     click('Reset password');
     expect(await screen.findByText('Invalid link')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute('href', '/forgot-password');

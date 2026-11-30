@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { Card } from '../components/Card.jsx';
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
-import { authErrorMessage, useAuth, validatePassword } from '../context/AuthContext.jsx';
+import { authErrorMessage, useAuth, validatePasswordLength } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
 /** Opened from the link in the reset e-mail: /reset-password?token=... (single-use, valid for 30 minutes). */
@@ -22,7 +22,7 @@ export default function ResetPassword() {
   async function onSubmit(event) {
     event.preventDefault();
     if (busy) return;
-    if (!validatePassword(form.password)) {
+    if (!validatePasswordLength(form.password)) { // the server decides the stricter rule: it knows the account
       setError(t('auth.validation.password'));
       return;
     }

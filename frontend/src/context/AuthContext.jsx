@@ -41,7 +41,14 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 export const validateUsername = (value) => /^[A-Za-z0-9._-]{3,50}$/.test(value || '');
 export const validateEmail = (value) => !!value && value.length <= 100 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
-export const validatePassword = (value) => typeof value === 'string' && value.length >= PASSWORD_MIN && value.length <= PASSWORD_MAX;
+export const PASSWORD_EXEMPT_USERNAMES = ['admin', 'user'];
+export const validatePasswordLength = (value) => typeof value === 'string' && value.length >= PASSWORD_MIN && value.length <= PASSWORD_MAX;
+/** Length 8-128 plus lower, upper, digit and special character; the accounts "admin" and "user" only need the length. */
+export const validatePassword = (value, username) => {
+  if (!validatePasswordLength(value)) return false;
+  if (typeof username === 'string' && PASSWORD_EXEMPT_USERNAMES.includes(username.trim().toLowerCase())) return true;
+  return /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9\s]/.test(value);
+};
 
 /**
  * Translate a failed auth call. The server's own message is never shown (it is Vietnamese only);
