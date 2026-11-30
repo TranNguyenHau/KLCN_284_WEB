@@ -242,7 +242,7 @@ export default function StockDetail() {
         </Card>
 
         <div className={`w-full transition-[width] duration-200 ${insightsOpen ? 'xl:w-[344px] xl:shrink-0' : 'xl:w-[54px] xl:shrink-0'}`}>
-          <AiInsightsDrawer open={insightsOpen} onToggle={() => setInsightsOpen((value) => !value)} state={indicators} symbol={symbol} trend={trend} />
+          <AiInsightsDrawer open={insightsOpen} onToggle={() => setInsightsOpen((value) => !value)} state={indicators} symbol={symbol} trend={trend} models={isE02 ? e02Prediction.data?.predictions : undefined} />
         </div>
       </div>
 

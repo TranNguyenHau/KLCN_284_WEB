@@ -31,10 +31,38 @@ function Gauge({ value, tone }) {
   );
 }
 
-export default function AiInsightsDrawer({ open, onToggle, state, symbol, trend }) {
+const E02_DIRECTION = { UP: 'up', DOWN: 'down', SIDEWAYS: 'flat' };
+
+/**
+ * Consensus of the stored E02 model forecasts (the same rows the table below the chart shows), so the card and the
+ * table can never disagree. Agreement = share of models on the larger of the two directional sides.
+ */
+export function summarizeModels(models) {
+  const rows = Array.isArray(models) ? models.filter((m) => E02_DIRECTION[m?.trend]) : [];
+  if (!rows.length) return null;
+  const count = (key) => rows.filter((m) => E02_DIRECTION[m.trend] === key).length;
+  const up = count('up');
+  const down = count('down');
+  const flat = count('flat');
+  const agreement = Math.round((Math.max(up, down) / rows.length) * 100);
+  const lstm = rows.find((m) => m.model === 'LSTM');
+  return {
+    up, down, flat, total: rows.length, agreement,
+    bias: up > down ? 'bullish' : down > up ? 'bearish' : 'neutral',
+    verdictKey: agreement >= 80 ? 'insights.confidenceStrong' : agreement >= 55 ? 'insights.confidenceMixed' : 'insights.confidenceWeak',
+    lstm: lstm ? { direction: E02_DIRECTION[lstm.trend], pct: Number(lstm.predicted_return_percent) } : null
+  };
+}
+
+export default function AiInsightsDrawer({ open, onToggle, state, symbol, trend, models }) {
   const { t } = useI18n();
   const insights = buildInsights(state?.data);
-  const tone = !insights ? 'muted' : insights.bias === 'bullish' ? 'up' : insights.bias === 'bearish' ? 'down' : 'muted';
+  const e02 = summarizeModels(models);
+  // When the E02 forecasts are available they are the model view; otherwise fall back to the legacy single-model trend.
+  const shownBias = e02 ? e02.bias : insights?.bias;
+  const tone = !insights ? 'muted' : shownBias === 'bullish' ? 'up' : shownBias === 'bearish' ? 'down' : 'muted';
+  const modelDirection = e02 ? (e02.bias === 'bullish' ? 'up' : e02.bias === 'bearish' ? 'down' : null) : (trend?.direction ?? null);
+  const lstmDirection = e02 ? e02.lstm?.direction : trend?.direction;
 
   if (!open) {
     return (
@@ -78,22 +106,30 @@ export default function AiInsightsDrawer({ open, onToggle, state, symbol, trend 
       {insights && (
         <div className="flex-1 space-y-4 p-4">
           <div className="flex items-center gap-3">
-            <Gauge value={insights.agreement} tone={tone} />
+            <Gauge value={e02 ? e02.agreement : insights.agreement} tone={tone} />
             <div className="min-w-0">
-              <p className="text-xs text-muted">{t('insights.confidence')}</p>
-              <p className="text-sm font-semibold">{t(insights.verdictKey)}</p>
+              <p className="text-xs text-muted">{e02 ? t('insights.modelConsensus', { total: e02.total }) : t('insights.confidence')}</p>
+              <p className="text-sm font-semibold">{t(e02 ? e02.verdictKey : insights.verdictKey)}</p>
               <p className="mt-0.5 text-xs text-muted">
-                {insights.bullish} ↑ · {insights.bearish} ↓ · {insights.neutral} →
+                {e02 ? `${e02.up} ↑ · ${e02.down} ↓ · ${e02.flat} →` : `${insights.bullish} ↑ · ${insights.bearish} ↓ · ${insights.neutral} →`}
               </p>
             </div>
           </div>
+          {e02 && (
+            <p className="-mt-2 text-[11px] text-muted">
+              {t('insights.technicalConsensus', { up: insights.bullish, down: insights.bearish, flat: insights.neutral, pct: insights.agreement })}
+            </p>
+          )}
 
-          {(trend || insights.bias) && (
+          {(lstmDirection || insights.bias) && (
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-lg border border-line/70 bg-surface/50 px-3 py-2">
                 <p className="text-muted">{t('insights.modelTrend')}</p>
-                <p className={`mt-0.5 font-semibold ${trend?.direction === 'up' ? 'text-up' : trend?.direction === 'down' ? 'text-down' : 'text-muted'}`}>
-                  {trend ? t(`insights.${trend.direction}`) : '—'}
+                <p className={`mt-0.5 font-semibold ${lstmDirection === 'up' ? 'text-up' : lstmDirection === 'down' ? 'text-down' : 'text-muted'}`}>
+                  {lstmDirection ? t(`insights.${lstmDirection}`) : '—'}
+                  {e02?.lstm && Number.isFinite(e02.lstm.pct) && (
+                    <span className="ml-1 font-normal text-muted">({e02.lstm.pct > 0 ? '+' : ''}{e02.lstm.pct.toFixed(2)}%)</span>
+                  )}
                 </p>
               </div>
               <div className="rounded-lg border border-line/70 bg-surface/50 px-3 py-2">
@@ -103,9 +139,9 @@ export default function AiInsightsDrawer({ open, onToggle, state, symbol, trend 
             </div>
           )}
 
-          {trend && insights.bias !== 'neutral' && (
-            <p className={`rounded-lg border px-3 py-2 text-xs ${(trend.direction === 'up') === (insights.bias === 'bullish') ? 'border-up/35 bg-up/10 text-up' : 'border-warn/35 bg-warn/10 text-warn'}`}>
-              {(trend.direction === 'up') === (insights.bias === 'bullish') ? t('insights.aligned') : t('insights.divergence')}
+          {modelDirection && insights.bias !== 'neutral' && (
+            <p className={`rounded-lg border px-3 py-2 text-xs ${(modelDirection === 'up') === (insights.bias === 'bullish') ? 'border-up/35 bg-up/10 text-up' : 'border-warn/35 bg-warn/10 text-warn'}`}>
+              {(modelDirection === 'up') === (insights.bias === 'bullish') ? t('insights.aligned') : t('insights.divergence')}
             </p>
           )}
 

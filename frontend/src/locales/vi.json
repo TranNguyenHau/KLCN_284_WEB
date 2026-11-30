@@ -229,7 +229,9 @@
     "down": "Giảm",
     "flat": "Đi ngang",
     "waiting": "Đang tải bằng chứng chỉ báo cho {symbol}…",
-    "failed": "Không tải được bằng chứng chỉ báo: {message}"
+    "failed": "Không tải được bằng chứng chỉ báo: {message}",
+    "modelConsensus": "Đồng thuận giữa {total} mô hình",
+    "technicalConsensus": "Chỉ báo kỹ thuật bên dưới: {up} ↑ · {down} ↓ · {flat} → ({pct}% cùng hướng)"
   },
   "alerts": {
     "widgetTitle": "Cảnh báo giá",

@@ -229,7 +229,9 @@
     "down": "Down",
     "flat": "Flat",
     "waiting": "Loading indicator evidence for {symbol}…",
-    "failed": "Could not load the indicator evidence: {message}"
+    "failed": "Could not load the indicator evidence: {message}",
+    "modelConsensus": "Agreement across {total} models",
+    "technicalConsensus": "Technical indicators below: {up} ↑ · {down} ↓ · {flat} → ({pct}% aligned)"
   },
   "alerts": {
     "widgetTitle": "Price alert",
