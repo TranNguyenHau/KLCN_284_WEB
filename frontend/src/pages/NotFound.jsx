@@ -33,7 +33,7 @@ export default function NotFound() {
   const stocks = useApi(() => api.searchStocks(''), []);
 
   const attempted = `${pathname}${search}`;
-  // /stocks/MWG, /stock/mwg/… and /analysis/mwg all point at one of the two deep-link routes.
+  // /stocks/FPT, /stock/fpt/… and /analysis/fpt all point at one of the two deep-link routes.
   const deepLink = pathname.match(/^\/(stocks?|analysis)\/([^/]+)/i);
   const attemptedSymbol = deepLink ? decodeURIComponent(deepLink[2]).toUpperCase() : null;
   const symbols = (stocks.data || []).map((stock) => stock.symbol);
@@ -136,7 +136,7 @@ export default function NotFound() {
       </div>
 
       <Card>
-        <CardHeader title={t('notFound.stockPagesTitle')} subtitle={t('notFound.stockPagesSubtitle', { example: '/stock/MWG' })} />
+        <CardHeader title={t('notFound.stockPagesTitle')} subtitle={t('notFound.stockPagesSubtitle', { example: '/stock/FPT' })} />
         <div className="p-4">
           {stocks.loading && !stocks.data && (
             <div className="flex flex-wrap gap-2">

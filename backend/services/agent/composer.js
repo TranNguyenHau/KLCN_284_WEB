@@ -4,7 +4,9 @@ import { MESSAGES } from './composerMessages.js';
 
 const fill = (template, vars) => String(template).replace(/\{(\w+)\}/g, (match, key) => (vars[key] == null ? match : String(vars[key])));
 
-const money = (value, language) => `${Math.round(value).toLocaleString(localeOf(language))} VND`;
+const money = (value, language, priceToVnd = 1) => priceToVnd === 1000
+  ? `${Number(value).toLocaleString(localeOf(language), { maximumFractionDigits: 6 })} ${language === 'vi' ? 'nghìn VND' : 'thousand VND'}`
+  : `${Math.round(value * priceToVnd).toLocaleString(localeOf(language))} VND`;
 
 function decimal(value, language, digits = 2) {
   return Number(round(value, digits)).toLocaleString(localeOf(language), { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -29,7 +31,6 @@ export function composeReply({ symbol, evidence, failures = {}, language }) {
   const out = [];
   const q = evidence.price;
   const h = evidence.history;
-  const p = evidence.prediction;
   const t = evidence.technical;
   const s = evidence.sentiment;
 
@@ -38,7 +39,7 @@ export function composeReply({ symbol, evidence, failures = {}, language }) {
     if (q) {
       lines.push(fill(m.quote, {
         symbol,
-        price: money(q.price, lang),
+        price: money(q.price, lang, q.priceToVnd),
         change: signedPercent(q.changePercent, lang),
         asOf: q.asOf,
         source: q.dataSource,
@@ -49,25 +50,11 @@ export function composeReply({ symbol, evidence, failures = {}, language }) {
       lines.push(fill(m.trend, {
         d30: signedPercent(h.change30dPercent, lang),
         d90: signedPercent(h.change90dPercent, lang),
-        low: money(h.low52w, lang),
-        high: money(h.high52w, lang)
+        low: money(h.low52w, lang, h.priceToVnd),
+        high: money(h.high52w, lang, h.priceToVnd)
       }));
     }
     out.push(`**${m.marketDataTitle}**\n${lines.join(' ')}`);
-  }
-
-  if (p) {
-    const first = p.predictions[0];
-    const last = p.predictions.at(-1);
-    out.push(`**${m.predictionTitle}**\n${fill(m.prediction, {
-      first: money(first.predicted_price, lang),
-      firstDate: first.date,
-      last: money(last.predicted_price, lang),
-      lastDate: last.date,
-      days: p.days
-    })}`);
-  } else if (failures.prediction) {
-    out.push(`**${m.predictionTitle}**\n${fill(m.predictionUnavailable, { reason: failures.prediction })}`);
   }
 
   if (t) {
@@ -90,17 +77,11 @@ export function composeReply({ symbol, evidence, failures = {}, language }) {
   }
 
   const view = [];
-  if (p && q) {
-    const move = ((p.predictions.at(-1).predicted_price - q.price) / q.price) * 100;
-    const direction = move > 0.5 ? 'pointUp' : move < -0.5 ? 'pointDown' : 'pointFlat';
-    view.push(fill(m[direction], { move: signedPercent(move, lang) }));
-  }
   if (t) view.push(fill(m.pointIndicators, { bias: stateWord(m, t.bias) }));
   if (s) view.push(fill(m.pointNews, { label: sentimentWord(m, s.label) }));
 
   if (view.length) {
     const dirs = [];
-    if (p && q) dirs.push(Math.sign(p.predictions.at(-1).predicted_price - q.price));
     if (t) dirs.push(t.bias === 'bullish' ? 1 : t.bias === 'bearish' ? -1 : 0);
     if (s) dirs.push(s.label === 'positive' ? 1 : s.label === 'negative' ? -1 : 0);
     const agree = dirs.length > 1 && dirs.every((d) => d === dirs[0]);

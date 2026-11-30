@@ -29,10 +29,10 @@ describe('Login page', () => {
     const client = anon({ 'POST /auth/login': ok(USER) });
     renderWithAuth(loginApp, { client, route: { pathname: '/login', state: { from: '/secret' } } });
     type('Username or email', ' staff ');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     submit('Sign in');
     expect(await screen.findByText('SECRET CONTENT')).toBeInTheDocument();
-    expect(postCalls(client, '/auth/login')[0].body).toEqual({ ten_dang_nhap: 'staff', password: 'pw-for-test' });
+    expect(postCalls(client, '/auth/login')[0].body).toEqual({ ten_dang_nhap: 'staff', password: 'Pw-for-test1' });
   });
 
   it('ignores an unsafe "from" (external URL) and goes home', async () => {
@@ -40,7 +40,7 @@ describe('Login page', () => {
       client: anon({ 'POST /auth/login': ok(USER) }), route: { pathname: '/login', state: { from: 'https://evil.example/' } }
     });
     type('Username or email', 'staff');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     submit('Sign in');
     expect(await screen.findByText('HOME CONTENT')).toBeInTheDocument();
   });
@@ -59,7 +59,7 @@ describe('Login page', () => {
     let answer = httpError(429, { headers: { 'retry-after': '30' } });
     renderWithAuth(loginApp, { client: anon({ 'POST /auth/login': () => answer }), route: '/login' });
     type('Username or email', 'staff');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     submit('Sign in');
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts. Try again in 30 s.');
     answer = httpError(429);
@@ -71,7 +71,7 @@ describe('Login page', () => {
     let answer = httpError(403);
     renderWithAuth(loginApp, { client: anon({ 'POST /auth/login': () => answer }), route: '/login' });
     type('Username or email', 'staff');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     submit('Sign in');
     expect(await screen.findByRole('alert')).toHaveTextContent('access denied');
     answer = networkError();
@@ -103,7 +103,7 @@ describe('Login page', () => {
 describe('Register page', () => {
   const anon = (extra = {}) => fakeClient({ 'GET /auth/me': httpError(401), ...extra });
   const fillValid = (over = {}) => {
-    const v = { Username: 'newbie', Email: 'n@example.test', Password: 'pw-for-test', 'Confirm password': 'pw-for-test', ...over };
+    const v = { Username: 'newbie', Email: 'n@example.test', Password: 'Pw-for-test1', 'Confirm password': 'Pw-for-test1', ...over };
     for (const [label, value] of Object.entries(v)) type(label, value);
   };
 
@@ -122,8 +122,8 @@ describe('Register page', () => {
     ['username too short', { Username: 'ab' }, 'Username must be 3-50 characters'],
     ['username with a space', { Username: 'a b c' }, 'Username must be 3-50 characters'],
     ['bad email', { Email: 'not-an-email' }, 'Enter a valid email address.'],
-    ['short password', { Password: 'short', 'Confirm password': 'short' }, 'Password must be 8-128 characters.'],
-    ['mismatched confirmation', { 'Confirm password': 'different-pw-1' }, 'The passwords do not match.']
+    ['short password', { Password: 'short', 'Confirm password': 'short' }, 'Password must be 8-128 characters with upper and lower case letters, a digit and a special character.'],
+    ['mismatched confirmation', { 'Confirm password': 'Different-pw-1' }, 'The passwords do not match.']
   ])('rejects %s locally without calling the server', async (_name, over, message) => {
     const client = anon();
     renderWithAuth(loginApp, { client, route: '/register' });
@@ -147,8 +147,8 @@ describe('Register page', () => {
 });
 
 describe('ChangePasswordDialog', () => {
-  const OLD = 'old-pw-for-test';
-  const NEW = 'new-pw-for-test';
+  const OLD = 'old-Pw-for-test1';
+  const NEW = 'new-Pw-for-test1';
   const open = (client, onClose = vi.fn()) => {
     renderWithAuth(<ChangePasswordDialog open onClose={onClose} />, { client });
     return onClose;
@@ -166,8 +166,8 @@ describe('ChangePasswordDialog', () => {
 
   it.each([
     ['new password equals the old one', { 'New password': OLD, 'Confirm new password': OLD }, 'must differ from the current one'],
-    ['confirmation mismatch', { 'Confirm new password': 'something-else-1' }, 'The passwords do not match.'],
-    ['new password too short', { 'New password': 'short', 'Confirm new password': 'short' }, 'Password must be 8-128 characters.']
+    ['confirmation mismatch', { 'Confirm new password': 'Something-else-1' }, 'The passwords do not match.'],
+    ['new password too short', { 'New password': 'short', 'Confirm new password': 'short' }, 'Password must be 8-128 characters with upper and lower case letters, a digit and a special character.']
   ])('rejects %s locally', async (_n, over, message) => {
     const client = authedClient();
     open(client);
@@ -175,6 +175,25 @@ describe('ChangePasswordDialog', () => {
     submit('Change password');
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(postCalls(client, '/auth/change-password')).toHaveLength(0);
+  });
+
+  it('weak passwords (no capital, digit or special character) are rejected, except for the admin and user accounts', async () => {
+    const client = authedClient();
+    open(client);
+    fill({ 'New password': 'alllowercase1', 'Confirm new password': 'alllowercase1' });
+    submit('Change password');
+    expect(await screen.findByRole('alert')).toHaveTextContent('upper and lower case letters, a digit and a special character');
+    expect(postCalls(client, '/auth/change-password')).toHaveLength(0);
+  });
+
+  it('the account named "user" only needs the length', async () => {
+    const client = fakeClient({ 'GET /auth/me': ok({ ...USER, ten_dang_nhap: 'user' }), 'POST /auth/change-password': ok('ok') });
+    const onClose = open(client);
+    await screen.findByRole('dialog');
+    fill({ 'New password': 'simple1234', 'Confirm new password': 'simple1234' });
+    submit('Change password');
+    await waitFor(() => expect(postCalls(client, '/auth/change-password')).toHaveLength(1));
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('success posts old/new, shows a toast and closes', async () => {

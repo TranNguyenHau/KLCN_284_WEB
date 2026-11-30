@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pencil, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { Card, CardHeader } from '../components/Card.jsx';
 import { authErrorMessage, useAuth, validateEmail, validatePassword, validateUsername } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -45,7 +45,7 @@ function Modal({ title, onClose, children }) {
 /** Administrator-only user management (Use Case: phân quyền người dùng). The server enforces every rule. */
 export default function Users() {
   const { t, locale } = useI18n();
-  const { user: me, listUsers, createUser, updateUser, deleteUser } = useAuth();
+  const { user: me, listUsers, createUser, updateUser, deleteUser, listPasswordRequests, resetUserPassword } = useAuth();
   const toast = useToast();
   const [rows, setRows] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -57,6 +57,8 @@ export default function Users() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null); // { row, ho_ten, email, error, busy }
   const [confirming, setConfirming] = useState(null); // { row, error, busy }
+  const [requests, setRequests] = useState([]); // pending "forgot password" requests
+  const [resetting, setResetting] = useState(null); // { id, username, error, busy }
 
   const load = useCallback(async () => {
     setLoadError('');
@@ -65,7 +67,12 @@ export default function Users() {
     } catch (err) {
       setLoadError(authErrorMessage(t, err));
     }
-  }, [listUsers, t]);
+    try {
+      setRequests(await listPasswordRequests());
+    } catch {
+      setRequests([]); // the user list is the main content; the request panel simply stays empty
+    }
+  }, [listUsers, listPasswordRequests, t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -145,6 +152,19 @@ export default function Users() {
     }
   }
 
+  async function onConfirmReset() {
+    if (!resetting || resetting.busy) return;
+    setResetting({ ...resetting, busy: true, error: '' });
+    try {
+      const result = await resetUserPassword(resetting.id);
+      toast.push({ title: t('auth.users.passwordRequests.done', { username: resetting.username, password: result?.password || '123456' }), tone: 'success' });
+      setResetting(null);
+      await load();
+    } catch {
+      setResetting((r) => (r ? { ...r, busy: false, error: t('auth.users.passwordRequests.failed') } : r));
+    }
+  }
+
   const set = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(locale) : '—');
   const fmt = (iso) => (iso ? new Date(iso).toLocaleString(locale) : t('auth.users.never'));
@@ -155,6 +175,31 @@ export default function Users() {
         <h2 className="text-xl font-bold">{t('admin.tabs.users')}</h2>
         <p className="mt-1 text-sm text-muted">{t('auth.users.subtitle')}</p>
       </div>
+
+      <Card>
+        <CardHeader title={t('auth.users.passwordRequests.title')} icon={KeyRound}
+          right={<span className="text-xs text-muted">{requests.length}</span>} />
+        <p className="px-4 pt-3 text-xs text-muted">{t('auth.users.passwordRequests.subtitle')}</p>
+        {requests.length === 0 ? (
+          <p className="p-4 text-sm text-muted" data-testid="no-password-requests">{t('auth.users.passwordRequests.empty')}</p>
+        ) : (
+          <ul className="divide-y divide-line/60" data-testid="password-requests">
+            {requests.map((req) => (
+              <li key={req.ma_nguoi_dung} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="text-sm">
+                  <span className="font-medium">{req.ten_dang_nhap}</span>
+                  <span className="ml-2 text-muted">{req.email}</span>
+                  <span className="ml-2 text-xs text-muted">{t('auth.users.passwordRequests.requestedAt')}: {fmt(req.ngay_yeu_cau)}</span>
+                </div>
+                <button type="button" className="btn btn-primary"
+                  onClick={() => setResetting({ id: req.ma_nguoi_dung, username: req.ten_dang_nhap, error: '', busy: false })}>
+                  {t('auth.users.passwordRequests.reset')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card>
         <CardHeader title={t('auth.users.listTitle')} right={rows && <span className="text-xs text-muted">{t('admin.users.count', { shown: visible.length, total: rows.length })}</span>} />
@@ -227,6 +272,11 @@ export default function Users() {
                             onClick={() => patch(row.ma_nguoi_dung, { dang_hoat_dong: !row.dang_hoat_dong })}>
                             {row.dang_hoat_dong ? t('auth.users.disable') : t('auth.users.enable')}
                           </button>
+                          <button type="button" className="btn" disabled={busy}
+                            aria-label={`${t('auth.users.passwordRequests.resetUser')} ${row.ten_dang_nhap}`}
+                            onClick={() => setResetting({ id: row.ma_nguoi_dung, username: row.ten_dang_nhap, error: '', busy: false })}>
+                            <KeyRound size={13} aria-hidden="true" />{t('auth.users.passwordRequests.resetUser')}
+                          </button>
                           <button type="button" className="btn" disabled={busy || isMe}
                             title={isMe ? t('admin.errors.selfDelete') : undefined}
                             onClick={() => setConfirming({ row, error: '', busy: false })}>
@@ -296,6 +346,19 @@ export default function Users() {
               <button type="submit" className="btn btn-primary" disabled={editing.busy}>{editing.busy ? t('admin.users.saving') : t('admin.users.save')}</button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {resetting && (
+        <Modal title={t('auth.users.passwordRequests.resetUser')} onClose={() => setResetting(null)}>
+          <p className="text-sm">{t('auth.users.passwordRequests.confirm', { username: resetting.username })}</p>
+          {resetting.error && <p className="mt-3 text-sm text-down" role="alert">{resetting.error}</p>}
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className="btn" onClick={() => setResetting(null)}>{t('admin.users.cancel')}</button>
+            <button type="button" className="btn btn-primary" disabled={resetting.busy} onClick={onConfirmReset}>
+              {resetting.busy ? t('auth.users.passwordRequests.resetting') : t('auth.users.passwordRequests.reset')}
+            </button>
+          </div>
         </Modal>
       )}
 

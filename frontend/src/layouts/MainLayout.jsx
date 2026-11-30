@@ -196,13 +196,14 @@ export default function MainLayout() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
 
-  const ml = health?.ml;
+  // Status of the E02 forecast service (Flask: database + delivered model bundle), not the legacy LSTM microservice.
+  const e02 = health?.e02;
   const mlPill = health
     ? health.down
       ? { label: t('health.apiOffline'), online: false }
-      : ml.online && ml.modelReady
-        ? { label: t('health.lstmReady'), online: true }
-        : { label: ml.online ? t('health.lstmNotLoaded') : t('health.lstmOffline'), online: false }
+      : e02?.ready
+        ? { label: t('health.e02Ready'), online: true }
+        : { label: e02?.online ? t('health.e02NotReady') : t('health.e02Offline'), online: false }
     : null;
 
   const brand = (

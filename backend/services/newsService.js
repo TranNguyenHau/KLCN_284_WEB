@@ -17,20 +17,12 @@ export function scoreSentiment(text) {
 }
 
 const TEMPLATES = [
-  { symbols: ['VIC', 'VHM'], hoursAgo: 3, title: 'Property developers report strong pre-sales growth', summary: 'Sample item: residential pre-sales rise as project launches resume.' },
-  { symbols: ['VIC'], hoursAgo: 9, title: 'Conglomerate faces higher debt pressure from new project financing', summary: 'Sample item: analysts flag debt concerns tied to expansion plans.' },
-  { symbols: ['VCB', 'TCB', 'VPB'], hoursAgo: 5, title: 'Banking sector profit gains as credit growth improves', summary: 'Sample item: lenders post higher net interest income for the quarter.' },
-  { symbols: ['TCB', 'VPB'], hoursAgo: 20, title: 'Regulator signals new cap that may cut lending margins', summary: 'Sample item: proposed rule raises concern among mid-size lenders.' },
   { symbols: ['HPG'], hoursAgo: 12, title: 'Steel demand recovery lifts outlook for producers', summary: 'Sample item: construction activity shows a recovery in domestic demand.' },
   { symbols: ['HPG'], hoursAgo: 30, title: 'Raw material costs weigh on steel margins', summary: 'Sample item: input prices move higher and add pressure to margins.' },
   { symbols: ['FPT'], hoursAgo: 7, title: 'Technology group reports record overseas software contracts', summary: 'Sample item: export services drive strong revenue growth.' },
-  { symbols: ['MWG'], hoursAgo: 26, title: 'Retail chain sees weak consumer spending in electronics', summary: 'Sample item: same-store sales decline as demand stays soft.' },
-  { symbols: ['VNM', 'MSN'], hoursAgo: 15, title: 'Consumer staples steady as input costs stabilize', summary: 'Sample item: producers hold prices while volumes remain flat.' },
-  { symbols: ['GAS'], hoursAgo: 40, title: 'Gas distributor announces higher dividend payout', summary: 'Sample item: board approves a higher cash dividend for shareholders.' },
   { symbols: ['SSI'], hoursAgo: 4, title: 'Brokerages gain as trading volumes surge', summary: 'Sample item: retail participation lifts commission income.' },
   { symbols: [], hoursAgo: 2, title: 'Market outlook: analysts optimistic on second-half earnings growth', summary: 'Sample item: strategists expect stronger corporate profit.' },
   { symbols: [], hoursAgo: 18, title: 'Global uncertainty raises risk for emerging market equities', summary: 'Sample item: foreign investors show concern over currency swings.' },
-  { symbols: ['VHM'], hoursAgo: 34, title: 'Regulatory review causes project delay for developers', summary: 'Sample item: approval timelines lengthen for large projects.' }
 ];
 
 function buildArticles() {

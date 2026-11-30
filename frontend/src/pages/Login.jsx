@@ -69,6 +69,9 @@ export default function Login() {
             <button type="submit" className="btn btn-primary w-full justify-center" disabled={busy}>
               <LogIn size={15} aria-hidden="true" />{busy ? t('auth.login.submitting') : t('auth.login.submit')}
             </button>
+            <p className="text-right text-sm">
+              <Link className="text-accent hover:underline" to="/forgot-password">{t('auth.login.forgot')}</Link>
+            </p>
           </form>
 
           <p className="mt-5 text-sm text-muted">

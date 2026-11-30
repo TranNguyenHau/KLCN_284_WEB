@@ -9,6 +9,7 @@ import Portfolio from './pages/Portfolio.jsx';
 import Trading from './pages/Trading.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 import Users from './pages/Users.jsx';
 import AdminModels from './pages/AdminModels.jsx';
 import ModelPerformance from './pages/ModelPerformance.jsx';
@@ -25,6 +26,7 @@ export default function App() {
         {/* Public pages: everything else needs a session (the server enforces this too). */}
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>

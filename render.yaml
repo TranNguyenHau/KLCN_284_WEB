@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: stocktrain-web
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
+    startCommand: npm --prefix backend start
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: STOCKTRAIN_API_URL
+        value: https://stocktrain-flask.onrender.com/api
+      - key: FLASK_BASE_URL
+        value: https://stocktrain-flask.onrender.com
+      - key: AUTH_CSRF_HEADER_VALUE
+        value: StockTrain
+      - key: LLM_PROVIDER
+        value: rule-based
+      - key: MARKET_DATA_PROVIDER
+        value: stocktrain
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MCP_ALLOW_REMOTE
+        value: "true"
+      - key: MCP_URL
+        sync: false
+      - key: MCP_AUTH_TOKEN
+        sync: false

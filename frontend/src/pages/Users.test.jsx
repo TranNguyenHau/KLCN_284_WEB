@@ -175,12 +175,12 @@ describe('Users page (admin): create', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Username must be 3-50 characters');
     type('Username', 'made');
     type('Email', 'made@example.test');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'admin' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create user' }));
     expect(await screen.findByTestId('user-row-made')).toBeInTheDocument();
     expect(client.calls.find((c) => c.method === 'POST' && c.url === '/admin/users').body).toEqual({
-      ten_dang_nhap: 'made', email: 'made@example.test', password: 'pw-for-test', vai_tro: 'admin'
+      ten_dang_nhap: 'made', email: 'made@example.test', password: 'Pw-for-test1', vai_tro: 'admin'
     });
     expect(await screen.findByText('User created.')).toBeInTheDocument();
   });
@@ -190,7 +190,7 @@ describe('Users page (admin): create', () => {
     await rowOf('boss');
     type('Username', 'made');
     type('Email', 'made@example.test');
-    type('Password', 'pw-for-test');
+    type('Password', 'Pw-for-test1');
     fireEvent.click(screen.getByRole('button', { name: 'Create user' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That username or email cannot be used.');
   });

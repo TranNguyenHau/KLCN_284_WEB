@@ -51,7 +51,7 @@ test('login: body, cookie, CSRF header and client IP reach Flask; Set-Cookie and
   const body = '{"data":{"ten_dang_nhap":"alice"},"error":null}';
   const s = await stack((req, res) => { res.writeHead(200, { ...JSON_TYPE, 'Set-Cookie': cookies }); res.end(body); });
   try {
-    const r = await post(`${s.url}/api/auth/login`, { ten_dang_nhap: 'alice', password: 'pw-123456' },
+    const r = await post(`${s.url}/api/auth/login`, { ten_dang_nhap: 'alice', password: 'pw-test-fixture' },
       { 'X-Requested-With': 'StockTrain', Cookie: 'old=1', Authorization: 'Bearer should-not-pass', 'X-Evil': 'x' });
     assert.equal(r.status, 200);
     assert.equal(await r.text(), body);
@@ -59,7 +59,7 @@ test('login: body, cookie, CSRF header and client IP reach Flask; Set-Cookie and
     const seen = s.flask.seen[0];
     assert.equal(seen.method, 'POST');
     assert.equal(seen.url, '/api/auth/login');
-    assert.deepEqual(JSON.parse(seen.body), { ten_dang_nhap: 'alice', password: 'pw-123456' });
+    assert.deepEqual(JSON.parse(seen.body), { ten_dang_nhap: 'alice', password: 'pw-test-fixture' });
     assert.equal(seen.headers['x-requested-with'], 'StockTrain');
     assert.equal(seen.headers.cookie, 'old=1');
     assert.match(seen.headers['x-forwarded-for'], /^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/);
@@ -273,5 +273,30 @@ test('a failed write does not touch the cache', async () => {
   try {
     await post(`${s.url}/api/auth/logout`, {}, { Cookie: 'sess=1' });
     assert.deepEqual(calls, []);
+  } finally { await s.close(); }
+});
+
+test('forgot-password is relayed as POST; the e-mail verification and token-reset routes no longer exist', async () => {
+  const s = await stack(reply(200, '{"data":"ok","error":null}'));
+  try {
+    const r = await post(`${s.url}/api/auth/forgot-password`, { identifier: 'dave' }, { 'X-Requested-With': 'StockTrain' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(s.flask.seen.map((x) => `${x.method} ${x.url}`), ['POST /api/auth/forgot-password']);
+    assert.deepEqual(JSON.parse(s.flask.seen[0].body), { identifier: 'dave' });
+    for (const name of ['verify-email', 'resend-verification', 'reset-password']) {
+      const gone = await post(`${s.url}/api/auth/${name}`, { token: 'x'.repeat(20) }, { 'X-Requested-With': 'StockTrain' });
+      assert.equal(gone.status, 404, `${name} must not be relayed`);
+    }
+    assert.equal((await fetch(`${s.url}/api/auth/forgot-password`, { method: 'GET' })).status, 404);
+    assert.equal(s.flask.seen.length, 1);
+  } finally { await s.close(); }
+});
+
+test('forgot-password: Flask 429 (rate limit, with Retry-After) passes through unchanged', async () => {
+  const s = await stack((req, res) => { res.writeHead(429, { ...JSON_TYPE, 'Retry-After': '90' }); res.end('{"data":null,"error":"slow"}'); });
+  try {
+    const b = await post(`${s.url}/api/auth/forgot-password`, { identifier: 'dave' }, { 'X-Requested-With': 'StockTrain' });
+    assert.equal(b.status, 429);
+    assert.equal(b.headers.get('retry-after'), '90');
   } finally { await s.close(); }
 });

@@ -16,6 +16,7 @@ export const AUTH_ROUTES = Object.freeze([
   ['POST', /^\/auth\/register$/],
   ['POST', /^\/auth\/logout$/],
   ['POST', /^\/auth\/change-password$/],
+  ['POST', /^\/auth\/forgot-password$/],
   ['GET', /^\/auth\/me$/],
 ]);
 
@@ -24,6 +25,8 @@ export const ADMIN_ROUTES = Object.freeze([
   ['POST', /^\/admin\/users$/],
   ['PATCH', /^\/admin\/users\/\d{1,9}$/],
   ['DELETE', /^\/admin\/users\/\d{1,9}$/],
+  ['POST', /^\/admin\/users\/\d{1,9}\/reset-password$/],
+  ['GET', /^\/admin\/password-requests$/],
   ['GET', /^\/admin\/models\/performance$/, ['ky_hieu', 'tap_du_lieu']],
 ]);
 
