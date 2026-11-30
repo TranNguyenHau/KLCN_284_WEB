@@ -417,15 +417,7 @@
       "noAccount": "Chưa có tài khoản?",
       "registerLink": "Tạo tài khoản",
       "registered": "Đã tạo tài khoản. Bạn có thể đăng nhập ngay.",
-      "forgot": "Quên mật khẩu?",
-      "verified": "Email đã được xác thực. Bạn có thể đăng nhập.",
-      "passwordReset": "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
-      "unverifiedTitle": "Email chưa được xác thực",
-      "unverifiedBody": "Hãy mở email xác thực chúng tôi đã gửi. Chưa nhận được? Nhập email để gửi lại.",
-      "resendEmail": "Email nhận liên kết",
-      "resend": "Gửi lại email xác thực",
-      "resending": "Đang gửi…",
-      "resendDone": "Nếu email hợp lệ, chúng tôi đã gửi liên kết xác thực."
+      "forgot": "Quên mật khẩu?"
     },
     "register": {
       "title": "Tạo tài khoản",
@@ -440,13 +432,7 @@
       "submit": "Tạo tài khoản",
       "submitting": "Đang tạo…",
       "haveAccount": "Đã có tài khoản?",
-      "loginLink": "Đăng nhập",
-      "checkEmailTitle": "Kiểm tra hộp thư của bạn",
-      "checkEmailBody": "Chúng tôi đã gửi liên kết xác thực tới {email}. Bấm vào liên kết (hiệu lực 24 giờ) rồi đăng nhập. Nếu không thấy, hãy xem cả thư mục Spam.",
-      "resend": "Gửi lại email xác thực",
-      "resending": "Đang gửi…",
-      "resendDone": "Nếu email hợp lệ, chúng tôi đã gửi lại liên kết xác thực.",
-      "goLogin": "Tới trang đăng nhập"
+      "loginLink": "Đăng nhập"
     },
     "validation": {
       "required": "Vui lòng điền đủ các trường.",
@@ -467,8 +453,7 @@
       "oldPasswordWrong": "Mật khẩu hiện tại không đúng.",
       "network": "Không kết nối được máy chủ.",
       "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
-      "lastAdmin": "Không thể hạ quyền hoặc vô hiệu hóa quản trị viên hoạt động cuối cùng.",
-      "emailNotVerified": "Email chưa được xác thực. Hãy kiểm tra hộp thư của bạn."
+      "lastAdmin": "Không thể hạ quyền hoặc vô hiệu hóa quản trị viên hoạt động cuối cùng."
     },
     "menu": {
       "account": "Menu tài khoản",
@@ -506,39 +491,29 @@
       "create": "Tạo người dùng",
       "creating": "Đang tạo…",
       "updated": "Đã cập nhật người dùng.",
-      "created": "Đã tạo người dùng."
-    },
-    "verify": {
-      "title": "Xác thực email",
-      "loading": "Đang xác thực email…",
-      "successTitle": "Đã xác thực email",
-      "successBody": "Tài khoản của bạn đã sẵn sàng. Bạn có thể đăng nhập.",
-      "failedTitle": "Liên kết không hợp lệ",
-      "failedBody": "Liên kết đã hết hạn, đã được dùng hoặc không đúng. Hãy đăng nhập để gửi lại email xác thực.",
-      "missingToken": "Thiếu mã xác thực trong liên kết.",
-      "loginLink": "Đăng nhập"
+      "created": "Đã tạo người dùng.",
+      "passwordRequests": {
+        "title": "Yêu cầu quên mật khẩu",
+        "subtitle": "Người dùng gửi từ trang Quên mật khẩu. Đặt lại sẽ đưa mật khẩu về 123456; hãy báo cho họ đổi ngay sau khi đăng nhập.",
+        "empty": "Không có yêu cầu nào đang chờ.",
+        "requestedAt": "Gửi lúc",
+        "reset": "Đặt lại về 123456",
+        "resetting": "Đang đặt lại…",
+        "confirm": "Đặt lại mật khẩu của {username} về 123456?",
+        "done": "Đã đặt mật khẩu của {username} về {password}.",
+        "failed": "Không đặt lại được mật khẩu. Thử lại sau.",
+        "resetUser": "Đặt lại mật khẩu"
+      }
     },
     "forgot": {
       "title": "Quên mật khẩu",
-      "subtitle": "Nhập email của tài khoản. Chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.",
-      "email": "Email",
-      "submit": "Gửi liên kết đặt lại",
+      "subtitle": "Nhập tên đăng nhập hoặc email của tài khoản. Yêu cầu sẽ được gửi tới quản trị viên để đặt lại mật khẩu.",
+      "email": "Tên đăng nhập hoặc email",
+      "submit": "Gửi yêu cầu cho quản trị viên",
       "submitting": "Đang gửi…",
-      "sentTitle": "Kiểm tra hộp thư của bạn",
-      "sentBody": "Nếu email này thuộc một tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu (hiệu lực 30 phút). Xem cả thư mục Spam.",
+      "sentTitle": "Đã gửi yêu cầu",
+      "sentBody": "Nếu tài khoản tồn tại, yêu cầu đã được gửi tới quản trị viên. Hãy liên hệ quản trị viên để nhận mật khẩu mới (123456), rồi đăng nhập và đổi mật khẩu ngay.",
       "backToLogin": "Quay lại đăng nhập"
-    },
-    "reset": {
-      "title": "Đặt lại mật khẩu",
-      "subtitle": "Nhập mật khẩu mới cho tài khoản của bạn.",
-      "password": "Mật khẩu mới",
-      "confirm": "Nhập lại mật khẩu mới",
-      "submit": "Đặt lại mật khẩu",
-      "submitting": "Đang lưu…",
-      "missingToken": "Liên kết không đầy đủ. Hãy yêu cầu liên kết mới.",
-      "invalidTitle": "Liên kết không hợp lệ",
-      "invalidBody": "Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới.",
-      "requestNew": "Yêu cầu liên kết mới"
     }
   },
   "admin": {

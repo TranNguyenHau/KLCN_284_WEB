@@ -136,31 +136,11 @@ export function AuthProvider({ children, client: injected }) {
         throw toAuthError(err);
       }
     },
-    // Public e-mail flows. The server answers the "send me a link" calls identically whether or not the address exists.
-    async verifyEmail(token) {
+    // "Forgot password": no e-mail is sent. The request goes to the administrators, who reset the password
+    // (to 123456). The server answers identically whether or not the account exists.
+    async forgotPassword(identifier) {
       try {
-        await client.post('/auth/verify-email', { token });
-      } catch (err) {
-        throw toAuthError(err);
-      }
-    },
-    async resendVerification(email) {
-      try {
-        await client.post('/auth/resend-verification', { email });
-      } catch (err) {
-        throw toAuthError(err);
-      }
-    },
-    async forgotPassword(email) {
-      try {
-        await client.post('/auth/forgot-password', { email });
-      } catch (err) {
-        throw toAuthError(err);
-      }
-    },
-    async resetPassword(token, password) {
-      try {
-        await client.post('/auth/reset-password', { token, password });
+        await client.post('/auth/forgot-password', { identifier });
       } catch (err) {
         throw toAuthError(err);
       }
@@ -184,6 +164,9 @@ export function AuthProvider({ children, client: injected }) {
       }))),
     updateUser: (id, patch) => authed(async () => unwrap(await client.patch(`/admin/users/${id}`, patch))),
     deleteUser: (id) => authed(async () => unwrap(await client.delete(`/admin/users/${id}`))),
+    // "Forgot password" requests left by users, and the admin action that resets a password to 123456.
+    listPasswordRequests: () => authed(async () => unwrap(await client.get('/admin/password-requests'))),
+    resetUserPassword: (id) => authed(async () => unwrap(await client.post(`/admin/users/${id}/reset-password`, {}))),
     // Read-only model performance report: admin endpoint for the admin area, plain endpoint for every signed-in user.
     modelPerformance: ({ admin = false, params } = {}) =>
       authed(async () => unwrap(await client.get(admin ? '/admin/models/performance' : '/model-performance', { params })))

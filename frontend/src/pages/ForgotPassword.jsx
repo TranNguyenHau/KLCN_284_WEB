@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MailCheck, Send } from 'lucide-react';
+import { Send, ShieldCheck } from 'lucide-react';
 import { Card } from '../components/Card.jsx';
 import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
-import { authErrorMessage, useAuth, validateEmail } from '../context/AuthContext.jsx';
+import { authErrorMessage, useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
 export default function ForgotPassword() {
   const { t } = useI18n();
   const { forgotPassword } = useAuth();
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
@@ -17,15 +17,15 @@ export default function ForgotPassword() {
   async function onSubmit(event) {
     event.preventDefault();
     if (busy) return;
-    if (!validateEmail(email.trim())) {
-      setError(t('auth.validation.email'));
+    if (!identifier.trim() || identifier.trim().length > 100) {
+      setError(t('auth.validation.required'));
       return;
     }
     setBusy(true);
     setError('');
     try {
-      await forgotPassword(email.trim().toLowerCase());
-      setSent(true); // same screen whether or not the address belongs to an account
+      await forgotPassword(identifier.trim());
+      setSent(true); // same screen whether or not the account exists; the admin sees the request
     } catch (err) {
       setError(authErrorMessage(t, err));
     }
@@ -40,7 +40,7 @@ export default function ForgotPassword() {
         <Card className="p-6">
           {sent ? (
             <div role="status">
-              <MailCheck size={28} className="text-accent" aria-hidden="true" />
+              <ShieldCheck size={28} className="text-accent" aria-hidden="true" />
               <h1 className="mt-3 text-xl font-bold">{t('auth.forgot.sentTitle')}</h1>
               <p className="mt-2 text-sm text-muted">{t('auth.forgot.sentBody')}</p>
             </div>
@@ -51,8 +51,8 @@ export default function ForgotPassword() {
               <form className="mt-5 space-y-4" onSubmit={onSubmit} noValidate>
                 <label className="block">
                   <span className="stat-label">{t('auth.forgot.email')}</span>
-                  <input className="input mt-1 w-full" name="email" type="email" autoComplete="email" autoFocus
-                    value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input className="input mt-1 w-full" name="identifier" autoComplete="username" autoFocus
+                    value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
                 </label>
                 {error && <p className="text-sm text-down" role="alert">{error}</p>}
                 <button type="submit" className="btn btn-primary w-full justify-center" disabled={busy}>

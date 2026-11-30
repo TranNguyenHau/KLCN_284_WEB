@@ -67,13 +67,13 @@ describe('Login page', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Too many attempts. Please try again later.'));
   });
 
-  it('403 (correct password, e-mail not verified) and network failures have their own messages', async () => {
+  it('403 and network failures have their own messages', async () => {
     let answer = httpError(403);
     renderWithAuth(loginApp, { client: anon({ 'POST /auth/login': () => answer }), route: '/login' });
     type('Username or email', 'staff');
     type('Password', 'Pw-for-test1');
     submit('Sign in');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Email not verified');
+    expect(await screen.findByRole('alert')).toHaveTextContent('access denied');
     answer = networkError();
     submit('Sign in');
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Cannot reach the server.'));
