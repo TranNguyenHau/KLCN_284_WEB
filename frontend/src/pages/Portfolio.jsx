@@ -27,7 +27,7 @@ function AlertsCard() {
   const { t } = useI18n();
   const alerts = useApi(api.alerts, []);
   const stocks = useApi(() => api.searchStocks(''), []);
-  const [form, setForm] = useState({ symbol: 'VIC', condition: 'above', price: '' });
+  const [form, setForm] = useState({ symbol: 'FPT', condition: 'above', price: '' });
   const [error, setError] = useState(null);
 
   const submit = async (event) => {
@@ -47,7 +47,7 @@ function AlertsCard() {
       <CardHeader title={t('alerts.sectionTitle')} subtitle={t('alerts.evaluatedOnLoad')} right={<Bell size={16} className="text-muted" />} />
       <form className="grid grid-cols-2 gap-2 border-b border-line/70 p-4 sm:grid-cols-[1fr_1fr_1fr_auto]" onSubmit={submit}>
         <select className="input" value={form.symbol} onChange={(event) => setForm({ ...form, symbol: event.target.value })} aria-label={t('common.symbol')}>
-          {(stocks.data || [{ symbol: 'VIC' }]).map((stock) => (
+          {(stocks.data || [{ symbol: 'FPT' }]).map((stock) => (
             <option key={stock.symbol}>{stock.symbol}</option>
           ))}
         </select>

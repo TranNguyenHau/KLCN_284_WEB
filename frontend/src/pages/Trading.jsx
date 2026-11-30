@@ -17,9 +17,30 @@ function Field({ label, children }) {
   );
 }
 
+// The dropdown shows the first option when the stored symbol is not in the list, while the state kept the old
+// value (and that value was what got sent). Derive the symbol from the real list so the two can never differ.
+const DEFAULT_SYMBOL = 'FPT';
+function pickSymbol(stocks, wanted) {
+  const symbols = (stocks || []).map((stock) => stock.symbol);
+  if (!symbols.length) return wanted || DEFAULT_SYMBOL;
+  return symbols.includes(wanted) ? wanted : symbols.includes(DEFAULT_SYMBOL) ? DEFAULT_SYMBOL : symbols[0];
+}
+
+function StockSelect({ stocks, value, onChange }) {
+  const list = stocks && stocks.length ? stocks : [{ symbol: value }];
+  return (
+    <select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
+      {list.map((stock) => (
+        <option key={stock.symbol} value={stock.symbol}>{stock.symbol}</option>
+      ))}
+    </select>
+  );
+}
+
 function OrderForm({ stocks, onDone }) {
   const { t } = useI18n();
-  const [form, setForm] = useState({ symbol: 'VIC', side: 'buy', quantity: 100 });
+  const [rawForm, setForm] = useState({ symbol: DEFAULT_SYMBOL, side: 'buy', quantity: 100 });
+  const form = { ...rawForm, symbol: pickSymbol(stocks, rawForm.symbol) };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
@@ -47,11 +68,7 @@ function OrderForm({ stocks, onDone }) {
       <form className="space-y-3 p-4" onSubmit={submit}>
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('common.stock')}>
-            <select className="input" value={form.symbol} onChange={(event) => setForm({ ...form, symbol: event.target.value })}>
-              {(stocks || [{ symbol: 'VIC' }]).map((stock) => (
-                <option key={stock.symbol}>{stock.symbol}</option>
-              ))}
-            </select>
+            <StockSelect stocks={stocks} value={form.symbol} onChange={(symbol) => setForm({ ...form, symbol })} />
           </Field>
           <Field label={t('common.quantity')}>
             <input className="input" type="number" min="1" step="1" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} required />
@@ -92,7 +109,8 @@ function OrderForm({ stocks, onDone }) {
 
 function RiskCalculator({ stocks }) {
   const { t } = useI18n();
-  const [form, setForm] = useState({ symbol: 'VIC', quantity: 100, entryPrice: '', stopLoss: '', takeProfit: '' });
+  const [rawForm, setForm] = useState({ symbol: DEFAULT_SYMBOL, quantity: 100, entryPrice: '', stopLoss: '', takeProfit: '' });
+  const form = { ...rawForm, symbol: pickSymbol(stocks, rawForm.symbol) };
   const [state, setState] = useState({ loading: false, data: null, error: null });
 
   const run = async (event) => {
@@ -112,11 +130,7 @@ function RiskCalculator({ stocks }) {
       <CardHeader title={t('trading.riskTitle')} subtitle={t('trading.riskSubtitle')} />
       <form className="grid grid-cols-2 gap-3 p-4" onSubmit={run}>
         <Field label={t('common.stock')}>
-          <select className="input" value={form.symbol} onChange={(event) => setForm({ ...form, symbol: event.target.value })}>
-            {(stocks || [{ symbol: 'VIC' }]).map((stock) => (
-              <option key={stock.symbol}>{stock.symbol}</option>
-            ))}
-          </select>
+          <StockSelect stocks={stocks} value={form.symbol} onChange={(symbol) => setForm({ ...form, symbol })} />
         </Field>
         <Field label={t('common.quantity')}>
           <input className="input" type="number" min="1" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} required />

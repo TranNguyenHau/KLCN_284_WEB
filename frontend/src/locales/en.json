@@ -291,7 +291,7 @@
     "placeholder": "Ask about a stock",
     "messageLabel": "Message",
     "send": "Send message",
-    "suggestion1": "What is the current outlook for VIC?",
+    "suggestion1": "What is the current outlook for VNM?",
     "suggestion2": "Show the LSTM prediction for FPT over 30 days",
     "suggestion3": "What do RSI and MACD say about HPG?",
     "suggestion4": "How is the market today?"

@@ -21,7 +21,7 @@ services:
       - key: LLM_PROVIDER
         value: rule-based
       - key: MARKET_DATA_PROVIDER
-        value: sample
+        value: stocktrain
       - key: CORS_ORIGIN
         sync: false
       - key: MCP_ALLOW_REMOTE
