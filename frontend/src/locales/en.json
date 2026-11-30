@@ -416,7 +416,16 @@
       "submitting": "Signing in…",
       "noAccount": "No account yet?",
       "registerLink": "Create an account",
-      "registered": "Account created. You can sign in now."
+      "registered": "Account created. You can sign in now.",
+      "forgot": "Forgot password?",
+      "verified": "Email verified. You can sign in.",
+      "passwordReset": "Password reset. Sign in with your new password.",
+      "unverifiedTitle": "Email not verified",
+      "unverifiedBody": "Open the verification email we sent. Did not get it? Enter your email to send it again.",
+      "resendEmail": "Email to receive the link",
+      "resend": "Resend verification email",
+      "resending": "Sending…",
+      "resendDone": "If the email is valid, we sent a verification link."
     },
     "register": {
       "title": "Create an account",
@@ -431,7 +440,13 @@
       "submit": "Create account",
       "submitting": "Creating…",
       "haveAccount": "Already have an account?",
-      "loginLink": "Sign in"
+      "loginLink": "Sign in",
+      "checkEmailTitle": "Check your inbox",
+      "checkEmailBody": "We sent a verification link to {email}. Open it (valid for 24 hours), then sign in. If you cannot find it, check Spam too.",
+      "resend": "Resend verification email",
+      "resending": "Sending…",
+      "resendDone": "If the email is valid, we sent the verification link again.",
+      "goLogin": "Go to sign in"
     },
     "validation": {
       "required": "Please fill in all fields.",
@@ -452,7 +467,8 @@
       "oldPasswordWrong": "The current password is incorrect.",
       "network": "Cannot reach the server.",
       "generic": "Something went wrong. Please try again.",
-      "lastAdmin": "The last active administrator cannot be demoted or disabled."
+      "lastAdmin": "The last active administrator cannot be demoted or disabled.",
+      "emailNotVerified": "Email not verified. Check your inbox."
     },
     "menu": {
       "account": "Account menu",
@@ -491,6 +507,38 @@
       "creating": "Creating…",
       "updated": "User updated.",
       "created": "User created."
+    },
+    "verify": {
+      "title": "Verify email",
+      "loading": "Verifying your email…",
+      "successTitle": "Email verified",
+      "successBody": "Your account is ready. You can sign in.",
+      "failedTitle": "Invalid link",
+      "failedBody": "The link has expired, was already used, or is wrong. Sign in to resend the verification email.",
+      "missingToken": "The verification code is missing from the link.",
+      "loginLink": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your account email. We will send a link to reset your password.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your inbox",
+      "sentBody": "If this email belongs to an account, we sent a password reset link (valid for 30 minutes). Check Spam too.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Reset password",
+      "subtitle": "Enter a new password for your account.",
+      "password": "New password",
+      "confirm": "Repeat new password",
+      "submit": "Reset password",
+      "submitting": "Saving…",
+      "missingToken": "The link is incomplete. Request a new one.",
+      "invalidTitle": "Invalid link",
+      "invalidBody": "The link has expired or was already used. Request a new one.",
+      "requestNew": "Request a new link"
     }
   },
   "admin": {

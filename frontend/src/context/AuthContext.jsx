@@ -129,6 +129,35 @@ export function AuthProvider({ children, client: injected }) {
         throw toAuthError(err);
       }
     },
+    // Public e-mail flows. The server answers the "send me a link" calls identically whether or not the address exists.
+    async verifyEmail(token) {
+      try {
+        await client.post('/auth/verify-email', { token });
+      } catch (err) {
+        throw toAuthError(err);
+      }
+    },
+    async resendVerification(email) {
+      try {
+        await client.post('/auth/resend-verification', { email });
+      } catch (err) {
+        throw toAuthError(err);
+      }
+    },
+    async forgotPassword(email) {
+      try {
+        await client.post('/auth/forgot-password', { email });
+      } catch (err) {
+        throw toAuthError(err);
+      }
+    },
+    async resetPassword(token, password) {
+      try {
+        await client.post('/auth/reset-password', { token, password });
+      } catch (err) {
+        throw toAuthError(err);
+      }
+    },
     async logout() {
       try {
         await client.post('/auth/logout');

@@ -16,6 +16,10 @@ export const AUTH_ROUTES = Object.freeze([
   ['POST', /^\/auth\/register$/],
   ['POST', /^\/auth\/logout$/],
   ['POST', /^\/auth\/change-password$/],
+  ['POST', /^\/auth\/verify-email$/],
+  ['POST', /^\/auth\/resend-verification$/],
+  ['POST', /^\/auth\/forgot-password$/],
+  ['POST', /^\/auth\/reset-password$/],
   ['GET', /^\/auth\/me$/],
 ]);
 
